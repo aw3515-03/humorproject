@@ -29,14 +29,12 @@ export default async function Home() {
     .order("created_at", { ascending: false });
 
   const feedItems = (images ?? []).flatMap((img) =>
-    (img.captions ?? [])
-      .filter((caption) => Boolean(caption.is_published))
-      .map((caption) => ({
-        id: caption.id,
-        image_url: img.image_url,
-        caption_text: caption.caption_text,
-        votes: caption.votes ?? [],
-      }))
+    (img.captions ?? []).map((caption) => ({
+      id: caption.id,
+      image_url: img.image_url,
+      caption_text: caption.caption_text,
+      votes: caption.votes ?? [],
+    }))
   );
 
   const hasVisiblePosts = feedItems.length > 0;

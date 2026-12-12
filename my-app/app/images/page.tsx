@@ -9,6 +9,7 @@ type Caption = { id: number; caption_text: string; is_published?: boolean };
 type ImageRecord = {
   id: number;
   image_url: string;
+  user_id: string;
   captions: Caption[] | null;
 };
 
@@ -35,12 +36,17 @@ export default function ImagesPage() {
 
       const { data, error } = await supabase
         .from("images")
-        .select("id, image_url, captions ( id, caption_text, is_published )")
+        .select("id, image_url, user_id, captions ( id, caption_text, is_published )")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
       if (!error) {
-        setImages((data ?? []) as ImageRecord[]);
+        const ownedImages = ((data ?? []) as ImageRecord[]).filter(
+          (image) => image.user_id === user.id
+        );
+        setImages(ownedImages);
+      } else {
+        setImages([]);
       }
 
       setLoading(false);
