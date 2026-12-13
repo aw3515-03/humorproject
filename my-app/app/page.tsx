@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import VoteButtons from "@/components/VoteButtons";
 import NavBar from "@/components/NavBar";
+import SaveButton from "@/components/SaveButton";
 
 export default async function Home() {
   const supabase = await createClient();
@@ -21,12 +22,22 @@ export default async function Home() {
         caption_text,
         is_published,
         votes (
-          vote_type
+          vote_type,
+          user_id
         )
       )
     `
     )
     .order("created_at", { ascending: false });
+
+  let savedCaptionIds = new Set<number>();
+  if (user) {
+    const { data: saves } = await supabase
+      .from("caption_saves")
+      .select("caption_id")
+      .eq("user_id", user.id);
+    savedCaptionIds = new Set((saves ?? []).map((save) => save.caption_id));
+  }
 
   const feedItems = (images ?? []).flatMap((img) =>
     (img.captions ?? [])
@@ -36,6 +47,7 @@ export default async function Home() {
         image_url: img.image_url,
         caption_text: caption.caption_text,
         votes: caption.votes ?? [],
+        savedBy: savedCaptionIds,
       }))
   );
 
@@ -56,6 +68,8 @@ export default async function Home() {
             {feedItems.map((post) => {
               const upvotes = post.votes.filter((v) => v.vote_type === "up").length;
               const downvotes = post.votes.filter((v) => v.vote_type === "down").length;
+              const isSaved = savedCaptionIds.has(post.id);
+              const ownVote = post.votes.find((vote) => vote.user_id === user?.id)?.vote_type as "up" | "down" | undefined;
 
               return (
                 <div
@@ -69,12 +83,18 @@ export default async function Home() {
                   />
                   <div className="p-4 flex flex-col gap-3 flex-1">
                     <p className="text-sm text-black dark:text-white">{post.caption_text}</p>
-                    <div className="flex items-center justify-end">
+                    <div className="mt-auto flex items-center justify-between gap-2">
+                      <SaveButton
+                        captionId={post.id}
+                        isLoggedIn={!!user}
+                        initiallySaved={isSaved}
+                      />
                       <VoteButtons
                         captionId={post.id}
                         isLoggedIn={!!user}
                         initialUpvotes={upvotes}
                         initialDownvotes={downvotes}
+                        initialVote={ownVote}
                       />
                     </div>
                   </div>

@@ -8,13 +8,15 @@ export default function VoteButtons({
   isLoggedIn,
   initialUpvotes,
   initialDownvotes,
+  initialVote,
 }: {
   captionId: number;
   isLoggedIn: boolean;
   initialUpvotes: number;
   initialDownvotes: number;
+  initialVote?: "up" | "down";
 }) {
-  const [voted, setVoted] = useState<"up" | "down" | null>(null);
+  const [voted, setVoted] = useState<"up" | "down" | null>(initialVote ?? null);
   const [score, setScore] = useState(initialUpvotes - initialDownvotes);
   const [showModal, setShowModal] = useState(false);
 
@@ -59,23 +61,25 @@ export default function VoteButtons({
     }
   };
 
-  const buttonBase = "flex h-5 w-5 items-center justify-center rounded-sm text-base leading-none transition-colors duration-150";
-  const inactive = "bg-transparent text-zinc-500 hover:text-zinc-200";
-  const active = "bg-transparent text-yellow-400";
+  const buttonBase = "flex h-8 w-8 items-center justify-center rounded-md transition-colors";
+  const inactive = "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white";
+  const active = "bg-yellow-400 text-black";
 
   return (
-    <>
-      <div className="flex flex-col items-center gap-0.5">
+    <> 
+      <div className="flex items-center gap-1">
         <button
           type="button"
           onClick={() => vote("up")}
           className={`${buttonBase} ${voted === "up" ? active : inactive}`}
           aria-label="Upvote"
         >
-          ⌃
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m18 15-6-6-6 6" />
+          </svg>
         </button>
 
-        <div className="flex h-8 min-w-8 items-center justify-center text-lg font-bold text-white">
+        <div className="flex h-8 min-w-8 items-center justify-center text-lg font-bold text-zinc-900 dark:text-white">
           {score}
         </div>
 
@@ -85,7 +89,9 @@ export default function VoteButtons({
           className={`${buttonBase} ${voted === "down" ? active : inactive}`}
           aria-label="Downvote"
         >
-          ⌄
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
         </button>
       </div>
 
