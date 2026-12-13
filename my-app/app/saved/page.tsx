@@ -32,9 +32,6 @@ export default async function SavedPage() {
           caption_text,
           is_published,
           image_id,
-          images (
-            image_url
-          ),
           votes (
             vote_type,
             user_id
@@ -45,6 +42,16 @@ export default async function SavedPage() {
     : { data: [] };
 
   const posts = captions ?? [];
+  const imageIds = Array.from(new Set(posts.map((post) => post.image_id).filter(Boolean)));
+  const { data: imageRows } = imageIds.length
+    ? await supabase
+        .from("images")
+        .select("id,image_url")
+        .in("id", imageIds)
+    : { data: [] };
+  const imageUrlById = new Map(
+    (imageRows ?? []).map((image) => [image.id, image.image_url])
+  );
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-black">
@@ -63,10 +70,21 @@ export default async function SavedPage() {
 
               return (
                 <div key={post.id} className="flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
-                  <img src={post.images?.[0]?.image_url} alt="Saved content" className="h-56 w-full object-cover" />
+                  {imageUrlById.get(post.image_id) ? (
+                    <img
+                      src={imageUrlById.get(post.image_id)}
+                      alt="Saved content"
+                      className="h-56 w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-56 w-full items-center justify-center bg-zinc-100 text-sm text-zinc-500 dark:bg-zinc-900">
+                      Image unavailable
+                    </div>
+                  )}
                   <div className="flex flex-1 flex-col gap-3 p-4">
                     <p className="text-sm text-black dark:text-white">{post.caption_text}</p>
-                    <div className="mt-auto flex items-center justify-end gap-2">
+                    <div className="mt-auto flex items-center justify-between gap-2">
+                      <SaveButton captionId={post.id} isLoggedIn initiallySaved />
                       <VoteButtons
                         captionId={post.id}
                         isLoggedIn
@@ -74,7 +92,6 @@ export default async function SavedPage() {
                         initialDownvotes={downvotes}
                         initialVote={ownVote}
                       />
-                      <SaveButton captionId={post.id} isLoggedIn initiallySaved />
                     </div>
                   </div>
                 </div>
